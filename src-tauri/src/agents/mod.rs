@@ -3,6 +3,7 @@ pub mod agy;
 pub mod codex;
 pub mod grok;
 pub mod jsonrpc;
+pub mod subagent;
 
 use anyhow::Result;
 use async_trait::async_trait;

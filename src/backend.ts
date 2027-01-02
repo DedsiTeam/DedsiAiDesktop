@@ -180,6 +180,28 @@ export interface OpenPaneWindowPayload extends DockPanePayload {
   title: string;
 }
 
+export interface SubagentStep {
+  id: string;
+  kind: "thought" | "tool" | "message";
+  tool: "read" | "edit" | "run" | "search" | "other";
+  title: string;
+  status: "running" | "done" | "failed";
+  input: string;
+  output: string;
+  createdAt: string | null;
+}
+
+export interface SubagentActivity {
+  conversationId: string;
+  status: "starting" | "running" | "done" | "error";
+  stepCount: number;
+  failedCount: number;
+  currentAction: string | null;
+  lastReply: string | null;
+  updatedAt: number | null;
+  steps: SubagentStep[];
+}
+
 export const backend = {
   cliVersion: (agent: AgentId) => invoke<string | null>("cli_version", { agent }),
   cliUpdateAvailable: (agent: AgentId, current: string) =>
@@ -328,6 +350,8 @@ export const backend = {
   dockPaneToMain: (payload: DockPanePayload) => invoke<void>("dock_pane_to_main", { payload }),
   takeSessionHandoff: (transferId: string) => invoke<SessionHandoffPayload | null>("take_session_handoff", { transferId }),
   closeCodeWindow: () => invoke<void>("close_code_window"),
+  readSubagentActivity: (conversationId: string, logPath?: string | null) =>
+    invoke<SubagentActivity>("read_subagent_activity", { conversationId, logPath: logPath ?? null }),
 };
 
 export function toImageInput(dataUrl: string): ImageInput {

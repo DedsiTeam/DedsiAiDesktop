@@ -6,8 +6,13 @@ import { isInteraction, type ChatItem, type Session } from "../types";
 import { Button, Collapsible, EmptyState, Indicator } from "../ui";
 import { ChatItemView } from "./ChatItemView";
 import { Composer } from "./Composer";
+import { SubagentCard } from "./SubagentCard";
+import { parseSubagentTool, type SubagentMeta } from "./subagent";
 
-type ChatBlock = { kind: "item"; item: ChatItem } | { kind: "process"; id: string; items: ChatItem[] };
+type ChatBlock =
+  | { kind: "item"; item: ChatItem }
+  | { kind: "process"; id: string; items: ChatItem[] }
+  | { kind: "subagent"; id: string; item: Extract<ChatItem, { kind: "tool" }>; meta: SubagentMeta };
 
 function isProcessItem(item: ChatItem) {
   return item.kind === "thought" || item.kind === "tool";
@@ -16,6 +21,11 @@ function isProcessItem(item: ChatItem) {
 function groupChatItems(items: ChatItem[]): ChatBlock[] {
   const blocks: ChatBlock[] = [];
   for (const item of items) {
+    const subagent = parseSubagentTool(item);
+    if (subagent && item.kind === "tool") {
+      blocks.push({ kind: "subagent", id: item.id, item, meta: subagent });
+      continue;
+    }
     const last = blocks[blocks.length - 1];
     if (isProcessItem(item) && last?.kind === "process") {
       last.items.push(item);
@@ -200,6 +210,14 @@ export function Chat({ session, paneId }: { session: Session; paneId: string }) 
             {groupChatItems(session.items).map((block) =>
               block.kind === "process" ? (
                 <ProcessGroup key={block.id} items={block.items} sessionId={session.id} />
+              ) : block.kind === "subagent" ? (
+                <SubagentCard
+                  key={block.id}
+                  item={block.item}
+                  meta={block.meta}
+                  sessionId={session.id}
+                  sessionStatus={session.status}
+                />
               ) : (
                 <ChatItemView
                   key={block.item.id}

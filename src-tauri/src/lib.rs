@@ -997,6 +997,14 @@ fn write_text_file(path: String, content: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
+fn read_subagent_activity(
+    conversation_id: String,
+    log_path: Option<String>,
+) -> CmdResult<agents::subagent::SubagentActivity> {
+    agents::subagent::read_subagent_activity(&conversation_id, log_path.as_deref()).map_err(err)
+}
+
+#[tauri::command]
 fn reveal_main(app: tauri::AppHandle) {
     tray::show_main(&app);
 }
@@ -1151,7 +1159,8 @@ pub fn run() {
             close_code_window,
             read_image_data_url,
             read_text_file,
-            write_text_file
+            write_text_file,
+            read_subagent_activity
         ])
         .build(tauri::generate_context!())
         .expect("failed to build DedsiAiCodingDesktop")
